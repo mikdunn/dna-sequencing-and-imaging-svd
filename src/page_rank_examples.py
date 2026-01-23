@@ -1,4 +1,4 @@
-"""
+﻿"""
 PageRank examples and damping factor demonstration.
 Recreates the MATLAB script 'pageRank (1).m' in Python.
 
@@ -14,6 +14,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 import networkx as nx
 from typing import Tuple
+from pathlib import Path
+
+# Output directory inside repo
+OUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 np.set_printoptions(precision=4, suppress=True)
 
@@ -78,8 +83,8 @@ def demo_network_1():
     pr_power = pagerank_power(A, num_iter=8)
     pr_eig = pagerank_eigen(A)
 
-    plot_bar(pr_power, "PageRank: power iteration (k=8)", labels, "../outputs/page_rank_power_iter.png")
-    plot_bar(pr_eig, "PageRank: eigenvector", labels, "../outputs/page_rank_eigen.png")
+    plot_bar(pr_power, "PageRank: power iteration (k=8)", labels, str(OUT_DIR / "page_rank_power_iter.png"))
+    plot_bar(pr_eig, "PageRank: eigenvector", labels, str(OUT_DIR / "page_rank_eigen.png"))
 
     # Damping factor comparison
     p = 0.1
@@ -97,7 +102,7 @@ def demo_network_1():
     plt.title("PageRank with/without damping")
     plt.legend()
     plt.tight_layout()
-    plt.savefig("../outputs/page_rank_damping_compare.png", dpi=200)
+    plt.savefig(OUT_DIR / "page_rank_damping_compare.png", dpi=200)
     plt.close()
 
     # Vary p values
@@ -108,14 +113,18 @@ def demo_network_1():
         pr_all[:, i] = pagerank_eigen(Mv)
 
     plt.figure(figsize=(8, 4))
-    plt.bar(np.arange(len(p_vals)), pr_all.T, stacked=True)
-    plt.xticks(np.arange(len(p_vals)), [f"{pv:.1f}" for pv in p_vals])
+    x = np.arange(len(p_vals))
+    bottom = np.zeros(len(p_vals))
+    for k, lab in enumerate(labels):
+        plt.bar(x, pr_all[k, :], bottom=bottom, label=lab)
+        bottom += pr_all[k, :]
+    plt.xticks(x, [f"{pv:.1f}" for pv in p_vals])
     plt.xlabel("p value")
     plt.ylabel("Stacked PageRank")
-    plt.legend(labels)
+    plt.legend()
     plt.title("PageRank distribution vs damping")
     plt.tight_layout()
-    plt.savefig("../outputs/page_rank_vary_p.png", dpi=200)
+    plt.savefig(OUT_DIR / "page_rank_vary_p.png", dpi=200)
     plt.close()
 
 
@@ -133,7 +142,7 @@ def demo_dangling_node_failure():
 
     try:
         pr = pagerank_power(A, num_iter=2)
-        plot_bar(pr, "Naive PR with dangling node (fails)", names, "../outputs/page_rank_dangling_power.png")
+        plot_bar(pr, "Naive PR with dangling node (fails)", names, str(OUT_DIR / "page_rank_dangling_power.png"))
     except Exception as e:
         print("PageRank fails:", e)
 
@@ -150,10 +159,11 @@ def demo_disconnected_failure():
     A[:, col_sums > 0] = A[:, col_sums > 0] / col_sums[col_sums > 0]
 
     pr = pagerank_power(A, num_iter=2)
-    plot_bar(pr, "Disconnected graph: naive PR", names, "../outputs/page_rank_disconnected.png")
+    plot_bar(pr, "Disconnected graph: naive PR", names, str(OUT_DIR / "page_rank_disconnected.png"))
 
 
 if __name__ == "__main__":
     demo_network_1()
     demo_dangling_node_failure()
     demo_disconnected_failure()
+

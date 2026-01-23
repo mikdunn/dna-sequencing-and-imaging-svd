@@ -1,4 +1,4 @@
-"""
+﻿"""
 Fiedler vector partitioning example.
 Recreates MATLAB 'D20190207_FdvExample.m' in Python.
 
@@ -12,6 +12,10 @@ from __future__ import annotations
 import numpy as np
 import matplotlib.pyplot as plt
 import networkx as nx
+from pathlib import Path
+
+OUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def build_graph() -> nx.Graph:
@@ -60,9 +64,10 @@ def main():
     nx.draw(G, pos, with_labels=True, node_color=colors, width=widths, node_size=400)
     plt.title("Fiedler vector partitioning (red vs black)")
     plt.tight_layout()
-    plt.savefig("../outputs/fiedler_partition.png", dpi=200)
+    plt.savefig(OUT_DIR / "fiedler_partition.png", dpi=200)
     plt.close()
 
 
 if __name__ == "__main__":
     main()
+

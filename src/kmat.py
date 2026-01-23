@@ -1,4 +1,4 @@
-"""
+﻿"""
 kMat utility: create a matrix from k-means cluster labels.
 
 If labels[i] == labels[j], A[i,j] = labels[i]; else A[i,j] = 0.
@@ -26,3 +26,4 @@ if __name__ == "__main__":
     labels = np.array([1, 1, 2, 3, 2])
     A = kMat(labels)
     print(A)
+
