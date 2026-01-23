@@ -57,6 +57,8 @@ python -m src.tensor_examples
 
 # Public single-cell pipeline (PBMC 3k)
 python -m src.public_seq_pipeline
+# Smoke test (quick run of all modules, uses dry-run for public pipeline)
+python -m src.smoke_test
 
 ### Pipeline CLI options
 

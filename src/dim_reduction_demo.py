@@ -17,6 +17,10 @@ import matplotlib.pyplot as plt
 from sklearn import datasets
 from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE, SpectralEmbedding
+from pathlib import Path
+
+OUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def generate_data(dataname: str, n: int) -> tuple[np.ndarray, np.ndarray]:
@@ -71,7 +75,7 @@ def main():
     scatter = ax.scatter(X[:, 0], X[:, 1], X[:, 2], c=labels, cmap="jet", s=5)
     ax.set_title(f"Data: {args.data}, N={args.n}")
     fig.tight_layout()
-    out3d = f"../outputs/dim_{args.data}_3d.png"
+    out3d = OUT_DIR / f"dim_{args.data}_3d.png"
     fig.savefig(out3d, dpi=200)
     plt.close(fig)
 
@@ -81,7 +85,7 @@ def main():
     plt.scatter(mappedX[:, 0], mappedX[:, 1], c=labels, cmap="jet", s=8)
     plt.title(f"Dim reduc: {args.method}")
     plt.tight_layout()
-    out2d = f"../outputs/dim_{args.data}_{args.method}_2d.png"
+    out2d = OUT_DIR / f"dim_{args.data}_{args.method}_2d.png"
     plt.savefig(out2d, dpi=200)
     plt.close()
 

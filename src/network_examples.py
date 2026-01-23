@@ -14,6 +14,10 @@ from __future__ import annotations
 import numpy as np
 import matplotlib.pyplot as plt
 import networkx as nx
+from pathlib import Path
+
+OUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def random_network(N: int, p_rand: float) -> nx.Graph:
@@ -44,7 +48,7 @@ def visualize_degree_distribution(G: nx.Graph, title: str, fname: str):
     avg_deg = np.mean(degrees)
     plt.title(f"Degree dist, avg degree: {avg_deg:.2f}")
     plt.tight_layout()
-    plt.savefig(fname, dpi=200)
+    plt.savefig(OUT_DIR / Path(fname).name, dpi=200)
     plt.close()
 
 
@@ -64,7 +68,7 @@ def visualize_centralities(G: nx.Graph, centralities: dict, fname_prefix: str):
         plt.bar(range(len(vals)), vals)
         plt.title(name)
         plt.tight_layout()
-        plt.savefig(f"../outputs/{fname_prefix}_{name}.png", dpi=200)
+        plt.savefig(OUT_DIR / f"{Path(fname_prefix).name}_{name}.png", dpi=200)
         plt.close()
 
 
@@ -81,7 +85,7 @@ def centrality_simple_example():
     nx.draw(G, pos, with_labels=True, node_size=300)
     plt.title("Example graph")
     plt.tight_layout()
-    plt.savefig("../outputs/network_example_graph.png", dpi=200)
+    plt.savefig(OUT_DIR / "network_example_graph.png", dpi=200)
     plt.close()
 
     cent_names = ["betweenness", "degree", "closeness", "eigenvector"]
@@ -102,17 +106,17 @@ if __name__ == "__main__":
     num_edge_small = 2
 
     G1 = random_network(N, p_rand)
-    visualize_degree_distribution(G1, "Erdos-Renyi Random", "../outputs/network_random.png")
+    visualize_degree_distribution(G1, "Erdos-Renyi Random", "network_random.png")
     C1 = compute_centralities(G1)
     visualize_centralities(G1, C1, "network_random_cent")
 
     G2 = scale_free_network(N, num_edge_scale)
-    visualize_degree_distribution(G2, "Barabasi-Albert Scale-Free", "../outputs/network_scale_free.png")
+    visualize_degree_distribution(G2, "Barabasi-Albert Scale-Free", "network_scale_free.png")
     C2 = compute_centralities(G2)
     visualize_centralities(G2, C2, "network_scale_cent")
 
     G3 = small_world_network(N, num_edge_small, p_small)
-    visualize_degree_distribution(G3, "Watts-Strogatz Small-World", "../outputs/network_small_world.png")
+    visualize_degree_distribution(G3, "Watts-Strogatz Small-World", "network_small_world.png")
     C3 = compute_centralities(G3)
     visualize_centralities(G3, C3, "network_small_cent")
 

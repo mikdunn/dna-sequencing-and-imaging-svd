@@ -38,11 +38,14 @@ from .utils_data import (
 )
 from .kmat import kMat
 
-OUT_DIR = "../outputs/public_seq"
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT_DIR = ROOT / "outputs" / "public_seq"
 
 
-def ensure_dir(path: str):
-    os.makedirs(path, exist_ok=True)
+def ensure_dir(path: os.PathLike | str):
+    Path(path).mkdir(parents=True, exist_ok=True)
 
 
 def preprocess_counts(df: pd.DataFrame, min_counts_per_cell: int = 200, min_cells_per_gene: int = 3) -> pd.DataFrame:
@@ -201,12 +204,21 @@ def main():
     parser.add_argument("--min_counts_per_cell", type=int, default=200, help="Filter cells with fewer counts")
     parser.add_argument("--min_cells_per_gene", type=int, default=3, help="Filter genes expressed in fewer cells")
     parser.add_argument("--svd_image", action="store_true", help="Run SVD visualization on expression heatmap")
+    parser.add_argument("--dry_run", action="store_true", help="Use a small synthetic dataset instead of downloading")
     args = parser.parse_args()
 
     ensure_dir(OUT_DIR)
 
     # Load dataset according to source
-    if args.source == "pbmc3k":
+    if args.dry_run:
+        # Small synthetic dataset (cells x genes)
+        rng = np.random.default_rng(0)
+        n_cells, n_genes = 200, 500
+        # Two clusters with slight shifts
+        X1 = rng.normal(0, 1, (n_cells // 2, n_genes))
+        X2 = rng.normal(0.5, 1, (n_cells - n_cells // 2, n_genes))
+        df = pd.DataFrame(np.vstack([X1, X2]), index=[f"cell{i}" for i in range(n_cells)], columns=[f"gene{j}" for j in range(n_genes)])
+    elif args.source == "pbmc3k":
         data_dir = download_pbmc3k("../data")
         df = load_matrix_market_bundle(data_dir)
     elif args.source == "10x_url":
@@ -234,18 +246,18 @@ def main():
 
     # Reduce dimension and cluster
     X = dfp.values
-    labels = cluster_and_kmat(X, n_clusters=args.n_clusters, out_prefix=f"{OUT_DIR}/clusters")
-    dim_reduction(X, labels, out_prefix=f"{OUT_DIR}/embed")
+    labels = cluster_and_kmat(X, n_clusters=args.n_clusters, out_prefix=str(OUT_DIR / "clusters"))
+    dim_reduction(X, labels, out_prefix=str(OUT_DIR / "embed"))
 
     # Co-expression network and analyses
     G, genes = build_coexpression_network(dfp, max_genes=args.max_genes, corr_thresh=args.corr_thresh)
-    analyze_network(G, genes, out_prefix=f"{OUT_DIR}/network")
+    analyze_network(G, genes, out_prefix=str(OUT_DIR / "network"))
 
     # SVD on expression heatmap (subsample for speed)
     if args.svd_image:
         r_cells = min(500, dfp.shape[0])
         r_genes = min(500, dfp.shape[1])
-        svd_on_expression_image(dfp.iloc[:r_cells, :r_genes], out_prefix=f"{OUT_DIR}/svd_expr")
+        svd_on_expression_image(dfp.iloc[:r_cells, :r_genes], out_prefix=str(OUT_DIR / "svd_expr"))
 
     print("Saved outputs to:", OUT_DIR)
 

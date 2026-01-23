@@ -19,6 +19,10 @@ from statsmodels.tsa.stattools import adfuller
 from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 from statsmodels.api import datasets as sm_datasets
+from pathlib import Path
+
+OUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def load_airline() -> pd.Series:
@@ -69,7 +73,7 @@ def main():
     plt.xlabel("time")
     plt.ylabel("measurement")
     plt.tight_layout()
-    plt.savefig("../outputs/arima_data.png", dpi=200)
+    plt.savefig(OUT_DIR / "arima_data.png", dpi=200)
     plt.close()
 
     # ADF Test
@@ -86,7 +90,7 @@ def main():
     plot_acf(y_trans, ax=axes[1])
     plot_pacf(y_trans, ax=axes[2])
     fig.tight_layout()
-    fig.savefig("../outputs/arima_acf_pacf.png", dpi=200)
+    fig.savefig(OUT_DIR / "arima_acf_pacf.png", dpi=200)
     plt.close(fig)
 
     # Seasonal ARIMA example: SARIMAX with (p,d,q)x(P,D,Q,s)
@@ -113,10 +117,10 @@ def main():
     plt.title("Forecast and 95% Forecast Interval")
     plt.legend(loc="upper left")
     plt.tight_layout()
-    plt.savefig("../outputs/arima_forecast.png", dpi=200)
+    plt.savefig(OUT_DIR / "arima_forecast.png", dpi=200)
     plt.close()
 
-    print("Saved: ../outputs/arima_data.png, ../outputs/arima_acf_pacf.png, ../outputs/arima_forecast.png")
+    print("Saved: arima_data.png, arima_acf_pacf.png, arima_forecast.png in outputs/")
 
 
 if __name__ == "__main__":

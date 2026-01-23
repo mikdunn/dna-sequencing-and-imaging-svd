@@ -14,6 +14,10 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 from skimage import data, io, img_as_float
+from pathlib import Path
+
+OUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def load_image(path: str | None) -> np.ndarray:
@@ -60,7 +64,7 @@ def main():
 
     # Save
     base = os.path.basename(args.image) if args.image else "sample_astronaut"
-    fname = f"../outputs/imagesvd_rank_{args.rank}_{os.path.splitext(base)[0]}.png"
+    fname = OUT_DIR / f"imagesvd_rank_{args.rank}_{os.path.splitext(base)[0]}.png"
     plt.imsave(fname, out)
     print(f"Saved: {fname}")
 

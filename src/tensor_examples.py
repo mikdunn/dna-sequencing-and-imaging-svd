@@ -14,6 +14,10 @@ import matplotlib.pyplot as plt
 import tensorly as tl
 from tensorly.decomposition import parafac, tucker
 from tensorly.tenalg import mode_dot
+from pathlib import Path
+
+OUT_DIR = Path(__file__).resolve().parent.parent / "outputs"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def demo_basic():
@@ -39,7 +43,7 @@ def demo_basic():
     plt.bar([1, 2, 3], norms)
     plt.title('Tucker factor Frobenius norms')
     plt.tight_layout()
-    plt.savefig('../outputs/tensor_tucker_factor_norms.png', dpi=200)
+    plt.savefig(OUT_DIR / 'tensor_tucker_factor_norms.png', dpi=200)
     plt.close()
 
 
@@ -65,7 +69,7 @@ def demo_gaussian_example():
     plt.plot(cp.factors[0])
     plt.title('CP factor (mode-0)')
     plt.tight_layout()
-    plt.savefig('../outputs/tensor_cp_factor_mode0.png', dpi=200)
+    plt.savefig(OUT_DIR / 'tensor_cp_factor_mode0.png', dpi=200)
     plt.close()
 
     # Tucker decomposition
@@ -74,7 +78,7 @@ def demo_gaussian_example():
     plt.plot(tk.factors[0][:, 0])
     plt.title('Tucker first factor (mode-0, comp 1)')
     plt.tight_layout()
-    plt.savefig('../outputs/tensor_tucker_factor_mode0.png', dpi=200)
+    plt.savefig(OUT_DIR / 'tensor_tucker_factor_mode0.png', dpi=200)
     plt.close()
 
 
