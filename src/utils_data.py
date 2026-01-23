@@ -1,4 +1,4 @@
-"""
+﻿"""
 Utilities to download and load public sequencing data.
 
 Supported loaders:
@@ -15,6 +15,11 @@ import requests
 import numpy as np
 import pandas as pd
 from scipy.io import mmread
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
 
 PBMC3K_URL = "https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_3k/pbmc_3k_filtered_feature_bc_matrix.tar.gz"
 
@@ -164,10 +169,11 @@ def load_geo_series_matrix(path: str) -> pd.DataFrame:
 
 if __name__ == "__main__":
     # Test PBMC 3k
-    out = download_pbmc3k("../data")
+    out = download_pbmc3k(str(DATA_DIR))
     df = load_matrix_market_bundle(out)
     print("PBMC3k:", df.shape)
     # Test GEO (small GSE may be required)
     # gse_path = download_geo_series_matrix("GSE1000", "../data")
     # geo_df = load_geo_series_matrix(gse_path)
     # print("GEO:", geo_df.shape)
+
