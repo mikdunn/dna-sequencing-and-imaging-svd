@@ -39,11 +39,11 @@ def svd_image(img: np.ndarray, rank: int) -> np.ndarray:
     # MATLAB used [V, S, U] = svd(X', 0)
     U, s, Vt = np.linalg.svd(X.T, full_matrices=False)
     # Rank-r approximation
-    r = int(rank)
+    r = min(int(rank), s.shape[0])
     U_r = U[:, :r]
     S_r = np.diag(s[:r])
-    V_r = Vt[:r, :].T
-    Xr = (U_r @ S_r @ V_r).T  # back to shape (m, n*p)
+    Vt_r = Vt[:r, :]
+    Xr = (U_r @ S_r @ Vt_r).T  # back to shape (m, n*p)
     if p == 1:
         out = Xr
     else:
@@ -71,4 +71,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

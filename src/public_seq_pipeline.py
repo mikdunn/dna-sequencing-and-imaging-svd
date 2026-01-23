@@ -131,7 +131,20 @@ def analyze_network(G: nx.Graph, gene_names: list[str], out_prefix: str = f"{OUT
     deg = dict(G.degree())
     bet = nx.betweenness_centrality(G)
     clo = nx.closeness_centrality(G)
-    eig = nx.eigenvector_centrality_numpy(G)
+    try:
+        eig = nx.eigenvector_centrality_numpy(G)
+    except Exception:
+        # Disconnected graphs can raise AmbiguousSolution in NetworkX's numpy method.
+        # Fall back to per-component eigenvector centrality (zeros for isolates).
+        eig = {n: 0.0 for n in G.nodes()}
+        for comp in nx.connected_components(G):
+            H = G.subgraph(comp)
+            if H.number_of_nodes() <= 1 or H.number_of_edges() == 0:
+                continue
+            try:
+                eig.update(nx.eigenvector_centrality_numpy(H))
+            except Exception:
+                eig.update(nx.eigenvector_centrality(H, max_iter=1000))
 
     def _bar(values: dict, name: str):
         vals = np.array(list(values.values()))
@@ -214,9 +227,11 @@ def main():
         # Small synthetic dataset (cells x genes)
         rng = np.random.default_rng(0)
         n_cells, n_genes = 200, 500
-        # Two clusters with slight shifts
-        X1 = rng.normal(0, 1, (n_cells // 2, n_genes))
-        X2 = rng.normal(0.5, 1, (n_cells - n_cells // 2, n_genes))
+        # Two clusters with slightly different expression rates (nonnegative counts)
+        lam1 = 1.0
+        lam2 = 2.0
+        X1 = rng.poisson(lam1, size=(n_cells // 2, n_genes))
+        X2 = rng.poisson(lam2, size=(n_cells - n_cells // 2, n_genes))
         df = pd.DataFrame(np.vstack([X1, X2]), index=[f"cell{i}" for i in range(n_cells)], columns=[f"gene{j}" for j in range(n_genes)])
     elif args.source == "pbmc3k":
         data_dir = download_pbmc3k("../data")
@@ -264,4 +279,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
 
