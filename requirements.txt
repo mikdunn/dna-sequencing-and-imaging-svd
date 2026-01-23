@@ -1,0 +1,10 @@
+numpy
+scipy
+matplotlib
+networkx
+scikit-learn
+statsmodels
+pandas
+scikit-image
+tensorly
+requests
