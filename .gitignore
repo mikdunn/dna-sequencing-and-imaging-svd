@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data & outputs
+/data/
+
+# By default, ignore outputs, but allow committing notebook walkthrough artifacts
+# (figures/tables) for reproducibility.
+/outputs/*
+!/outputs/notebooks/
+!/outputs/notebooks/**
+
+# OS
+.DS_Store
+Thumbs.db

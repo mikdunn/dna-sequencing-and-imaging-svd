@@ -1,0 +1,12 @@
+{
+    "chat.agentSessionProjection.enabled": true,
+    "chat.checkpoints.showFileChanges": true,
+    "chat.mcp.assisted.nuget.enabled": true,
+    "chat.mcp.gallery.enabled": true,
+    "chat.tools.terminal.preventShellHistory": false,
+    "chat.unifiedAgentsBar.enabled": true,
+    "chat.useClaudeHooks": true,
+    "chat.useNestedAgentsMdFiles": true,
+    "chat.viewProgressBadge.enabled": true,
+    "inlineChat.notebookAgent": true
+}

@@ -24,13 +24,20 @@ DATA_DIR = ROOT / "data"
 PBMC3K_URL = "https://cf.10xgenomics.com/samples/cell-exp/3.0.0/pbmc_3k/pbmc_3k_filtered_feature_bc_matrix.tar.gz"
 
 
-def ensure_dir(path: str):
+def ensure_dir(path: os.PathLike | str) -> None:
     os.makedirs(path, exist_ok=True)
 
 
 def _extract_tar_gz(tar_path: str, extract_dir: str) -> None:
+    extract_root = Path(extract_dir).resolve()
+    extract_root.mkdir(parents=True, exist_ok=True)
     with tarfile.open(tar_path, "r:gz") as tar:
-        tar.extractall(path=extract_dir)
+        members = tar.getmembers()
+        for m in members:
+            member_path = (extract_root / m.name).resolve()
+            if not str(member_path).startswith(str(extract_root)):
+                raise RuntimeError(f"Unsafe tar member path: {m.name}")
+        tar.extractall(path=str(extract_root))
 
 
 def download_pbmc3k(out_dir: str) -> str:
@@ -44,10 +51,12 @@ def download_pbmc3k(out_dir: str) -> str:
 
     if not os.path.exists(extract_dir):
         print("Downloading PBMC3K...")
-        r = requests.get(PBMC3K_URL, timeout=120)
-        r.raise_for_status()
-        with open(tar_path, "wb") as f:
-            f.write(r.content)
+        with requests.get(PBMC3K_URL, timeout=600, stream=True) as r:
+            r.raise_for_status()
+            with open(tar_path, "wb") as f:
+                for chunk in r.iter_content(chunk_size=1024 * 1024):
+                    if chunk:
+                        f.write(chunk)
         print("Extracting...")
         _extract_tar_gz(tar_path, extract_dir)
     else:
@@ -74,10 +83,12 @@ def download_10x_mtx(url: str, out_dir: str, name: str = "tenx") -> str:
     extract_dir = os.path.join(out_dir, name)
     if not os.path.exists(extract_dir):
         print(f"Downloading 10x bundle from {url}...")
-        r = requests.get(url, timeout=300)
-        r.raise_for_status()
-        with open(tar_path, "wb") as f:
-            f.write(r.content)
+        with requests.get(url, timeout=600, stream=True) as r:
+            r.raise_for_status()
+            with open(tar_path, "wb") as f:
+                for chunk in r.iter_content(chunk_size=1024 * 1024):
+                    if chunk:
+                        f.write(chunk)
         print("Extracting...")
         _extract_tar_gz(tar_path, extract_dir)
     else:

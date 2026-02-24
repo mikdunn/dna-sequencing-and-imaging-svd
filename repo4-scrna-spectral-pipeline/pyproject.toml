@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scrna-spectral-pipeline"
+version = "0.1.0"
+description = "PBMC 3k (10x) scRNA-seq spectral + low-rank analysis pipeline (CPU-first)."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy",
+  "scipy",
+  "pandas",
+  "matplotlib",
+  "scikit-learn",
+  "networkx",
+  "requests",
+]
+
+[project.optional-dependencies]
+# Heavier bioinformatics stack for the planned AnnData/Scanpy workflow notebook.
+bio = [
+  "anndata",
+  "scanpy",
+]
+integrations = [
+  "harmonypy",
+  "scvi-tools",
+]
+qc = [
+  "scrublet",
+]
+full = [
+  "anndata",
+  "scanpy",
+  "harmonypy",
+  "scvi-tools",
+  "scrublet",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

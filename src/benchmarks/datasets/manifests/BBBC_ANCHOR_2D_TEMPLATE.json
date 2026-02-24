@@ -1,0 +1,10 @@
+{
+  "dataset_id": "BBBC0XX",
+  "citation": "Fill in the BBBC citation / paper reference here.",
+  "samples": [
+    {
+      "id": "example_001",
+      "url": "https://data.broadinstitute.org/bbbc/BBBC0XX/path/to/image_001.tif"
+    }
+  ]
+}

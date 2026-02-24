@@ -42,6 +42,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "outputs" / "public_seq"
+DEFAULT_DATA_DIR = ROOT / "data"
 
 
 def ensure_dir(path: os.PathLike | str):
@@ -205,6 +206,12 @@ def main():
     parser.add_argument("--min_cells_per_gene", type=int, default=3, help="Filter genes expressed in fewer cells")
     parser.add_argument("--svd_image", action="store_true", help="Run SVD visualization on expression heatmap")
     parser.add_argument("--dry_run", action="store_true", help="Use a small synthetic dataset instead of downloading")
+    parser.add_argument(
+        "--data_dir",
+        type=str,
+        default=str(DEFAULT_DATA_DIR),
+        help="Directory used to cache/download datasets (default: ./data)",
+    )
     args = parser.parse_args()
 
     ensure_dir(OUT_DIR)
@@ -219,17 +226,17 @@ def main():
         X2 = rng.normal(0.5, 1, (n_cells - n_cells // 2, n_genes))
         df = pd.DataFrame(np.vstack([X1, X2]), index=[f"cell{i}" for i in range(n_cells)], columns=[f"gene{j}" for j in range(n_genes)])
     elif args.source == "pbmc3k":
-        data_dir = download_pbmc3k("../data")
+        data_dir = download_pbmc3k(args.data_dir)
         df = load_matrix_market_bundle(data_dir)
     elif args.source == "10x_url":
         if not args.mm_url:
             raise SystemExit("--mm_url is required for source=10x_url")
-        data_dir = download_10x_mtx(args.mm_url, "../data", name="tenx_url")
+        data_dir = download_10x_mtx(args.mm_url, args.data_dir, name="tenx_url")
         df = load_matrix_market_bundle(data_dir)
     elif args.source == "geo_gse":
         if not args.gse:
             raise SystemExit("--gse is required for source=geo_gse")
-        gse_path = download_geo_series_matrix(args.gse, "../data")
+        gse_path = download_geo_series_matrix(args.gse, args.data_dir)
         df = load_geo_series_matrix(gse_path)
     else:
         raise SystemExit(f"Unknown source: {args.source}")
