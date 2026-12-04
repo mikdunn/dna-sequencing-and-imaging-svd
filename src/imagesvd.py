@@ -72,7 +72,7 @@ def svd_image(
     U_r = U[:, :r]
     S_r = np.diag(s[:r])
     V_r = Vt[:r, :].T
-    Xr = (U_r @ S_r @ V_r).T  # back to shape (m, n*p)
+    Xr = (U_r @ S_r @ V_r.T).T  # back to shape (m, n*p)
     out = Xr if p == 1 else Xr.reshape(m, n, p)
     out = np.clip(out, 0, 1)
 
